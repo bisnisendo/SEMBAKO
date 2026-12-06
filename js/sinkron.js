@@ -186,14 +186,12 @@ function tampilMasuk(pesan = '') {
   $('#masuk')?.remove();
   const c = cfgSB(), el = document.createElement('div'); el.id = 'masuk'; el.className = 'masuk';
   el.innerHTML = `<form class="panel form kartu" id="fmasuk"><h2 style="margin:0">Masuk ke Kasir Sembako</h2>
-    <p class="muted" style="margin:0">Isi email dan password, lalu pilih masuk sebagai siapa.</p>
     <label>Email<input name="email" type="email" required autocomplete="username"></label>
     <label>Password<input name="password" type="password" required minlength="6" autocomplete="current-password"></label>
     <p class="bad" id="pesanmasuk" role="alert" style="margin:0">${esc(pesan)}</p>
     <div class="masuk-peran"><button type="button" class="pri besar" data-a="masukadmin"><b>Masuk sebagai Admin</b><small>Semua menu, laporan, dan pengaturan</small></button>
     <button type="button" class="besar" data-a="masukstaff"><b>Masuk sebagai Staff</b><small>Kasir, Scan, Stok, Barang, Riwayat</small></button></div>
-    <details><summary class="muted">Atur sambungan Supabase</summary><div class="form" style="margin-top:8px">
-    <label>Project URL<input name="url" value="${esc(c.url)}"></label><label>Kunci anon / publishable<input name="key" autocomplete="off" value="${esc(c.key)}"></label></div></details></form>`;
+    ${sbAktif() ? '' : `<div class="form"><label>Project URL<input name="url" value="${esc(c.url)}"></label><label>Kunci anon / publishable<input name="key" autocomplete="off" value="${esc(c.key)}"></label></div>`}</form>`;
   document.body.appendChild(el);
 }
 async function kirimMasuk(peranMinta) {
