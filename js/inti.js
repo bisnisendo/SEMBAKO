@@ -1,0 +1,105 @@
+// ===== INTI =====
+// Data, fungsi bantu, dan kerangka bersama. Tidak berisi tampilan menu. Edit file ini hanya bila perubahan berlaku ke semua menu.
+const KUNCI = 'kasir-sembako-v1';
+const awal = () => ({ toko: { nama: 'Toko Sembako Saya', alamat: '', pesan: 'Terima kasih sudah belanja' }, barang: barangContoh(), jual: [], contoh: true });
+const valid = (d) => d && d.toko && Array.isArray(d.barang) && Array.isArray(d.jual);
+let db;
+try { db = JSON.parse(localStorage.getItem(KUNCI)); } catch (e) {}
+if (!valid(db)) db = awal();
+const BATAS = 3; // stok 3 ke bawah = menipis
+const rapikan = (d) => { d.supplier = Array.isArray(d.supplier) ? d.supplier : []; d.riwayat = Array.isArray(d.riwayat) ? d.riwayat : []; d.klien = Array.isArray(d.klien) ? d.klien : []; d.kas = Array.isArray(d.kas) ? d.kas : []; d.karyawan = Array.isArray(d.karyawan) ? d.karyawan : []; d.absen = d.absen && typeof d.absen === 'object' && !Array.isArray(d.absen) ? d.absen : {};
+  d.toko = Object.assign({ nama: 'Toko Sembako Saya', alamat: '', telepon: '', pesan: 'Terima kasih sudah belanja', lebar: 32, noTrx: true, waktu: true, klien: true }, d.toko || {});
+  d.bayar = Object.assign({ qrisNama: '', qrisGambar: '', batasUtang: 0 }, d.bayar || {}); d.bayar.aktif = Object.assign({ Tunai: true, QRIS: true, Transfer: true, Utang: true }, d.bayar.aktif || {}); d.bayar.rekening = Array.isArray(d.bayar.rekening) ? d.bayar.rekening : [];
+  if (!Array.isArray(d.sop)) d.sop = sopAwal();
+  // sekali saja: nomor transaksi lama diurutkan ulang menurut waktu
+  if (typeof d.noUrut !== 'number') { [...d.jual].sort((a, b) => a.waktu - b.waktu).forEach((t, i) => { t.no = nomorTrx(i + 1); }); d.noUrut = d.jual.length; }
+  return d; };
+function sopAwal() { return [
+  { id: 's1', judul: 'Buka toko', isi: '1. Nyalakan lampu, kipas, dan perangkat kasir.\n2. Hitung uang modal awal di laci kasir.\n3. Cek stok yang menipis atau habis di menu Stok.\n4. Isi absensi karyawan hari ini.' },
+  { id: 's2', judul: 'Melayani pembeli', isi: '1. Sapa pembeli dengan ramah.\n2. Scan barcode atau pilih barang di menu Kasir.\n3. Sebutkan total belanja, lalu pilih cara bayar.\n4. Berikan struk dan ucapkan terima kasih.' },
+  { id: 's3', judul: 'Barang masuk', isi: '1. Cocokkan barang dengan surat jalan dan supplier.\n2. Periksa jumlah dan tanggal kedaluwarsa.\n3. Catat lewat menu Scan, pilih Barang masuk.' },
+  { id: 's4', judul: 'Tutup toko', isi: '1. Cek laporan penjualan hari ini.\n2. Cocokkan uang di laci dengan laporan.\n3. Catat pengeluaran hari ini di menu Toko, poin Pengeluaran.\n4. Unduh backup, lalu matikan perangkat dan kunci toko.' }]; }
+function nomorTrx(n) { return 'TRX' + String(n).padStart(8, '0'); }
+rapikan(db);
+const habis = () => db.barang.filter((b) => b.stok <= 0);
+const menipis = () => db.barang.filter((b) => b.stok > 0 && b.stok <= BATAS);
+const namaSupplier = (id) => db.supplier.find((x) => x.id === id)?.nama || '';
+const catat = (b, jenis, qty, ket, supplier = '') => db.riwayat.push({ waktu: Date.now(), nama: b.nama, satuan: b.satuan, jenis, qty, ket, supplier, sisa: b.stok });
+const waktuPendek = (t) => new Date(t).toLocaleString('id-ID', { dateStyle: 'short', timeStyle: 'short' });
+const simpan = () => { try { localStorage.setItem(KUNCI, JSON.stringify(db)); if (typeof jadwalSinkron === 'function') jadwalSinkron(); return true; } catch (e) { toast('Gagal menyimpan. Memori browser penuh atau diblokir.'); return false; } };
+
+let halaman = 'kasir';
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const rp = (n) => (n < 0 ? '-' : '') + 'Rp' + Math.abs(Math.round(n)).toLocaleString('id-ID');
+const angka = (v) => Math.max(0, Math.round(Number(v) || 0));
+const cariBarang = (id) => db.barang.find((b) => b.id === id);
+const foto = (b) => esc(/^data:image\//.test(b.foto) ? b.foto : ilustrasi(...(Array.isArray(b.gbr) ? b.gbr.map(esc) : ['kotak', '#9bb', 'BARANG'])));
+const hari = (t) => new Date(t).toLocaleDateString('sv-SE');
+const diArtifact = typeof window.claude !== 'undefined';
+
+function toast(teks) {
+  document.querySelectorAll('.toast').forEach((e) => e.remove());
+  const el = document.createElement('div');
+  el.className = 'toast'; el.setAttribute('role', 'status'); el.textContent = teks;
+  ($('dialog[open]') || document.body).appendChild(el);
+  setTimeout(() => el.remove(), 2600);
+}
+function modal(html) { const d = $('#modal'); d.innerHTML = html; if (!d.open) d.showModal(); }
+const tutup = () => $('#modal').close();
+function tanya(teks, ya) {
+  modal(`<div class="form"><h2>${esc(teks)}</h2><div class="wrap"><button class="pri" id="ya">Ya, lanjutkan</button><button data-a="tutup">Batal</button></div></div>`);
+  $('#ya').onclick = () => { tutup(); ya(); };
+}
+
+const ikonPrinter = '<svg class="ikon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8V3h10v5M7 17H4V9h16v8h-3M7 14h10v7H7z"/></svg>';
+const tombolCetak = (a) => diArtifact ? '' : `<button class="pri cetakbtn" data-a="${a}">${ikonPrinter}Cetak</button>`;
+const pilihan = (aksiNya, daftar, aktif) => `<div class="chips">${daftar.map((j) => `<button data-a="${aksiNya}" data-id="${j}" aria-pressed="${j === aktif}">${j}</button>`).join('')}</div>`;
+/* ---------- Cetak ---------- */
+function cetakHalaman(judul, isi, kanan = '') {
+  $('#cetak')?.remove();
+  const el = document.createElement('div'); el.id = 'cetak';
+  // baris jarak di thead/tfoot berulang tiap halaman, pengganti margin kertas
+  el.innerHTML = `<table class="bingkai"><thead><tr><td><div class="jarak"></div></td></tr></thead><tfoot><tr><td><div class="jarak"></div></td></tr></tfoot><tbody><tr><td>
+    <div class="kop"><div><h2>${esc(db.toko.nama)}</h2><p>${esc(db.toko.alamat)}</p><h3>${judul}</h3><p>Dicetak ${new Date().toLocaleString('id-ID')}</p></div>${kanan}</div>${isi}</td></tr></tbody></table>`;
+  document.body.appendChild(el); document.body.classList.add('cetak-laporan');
+  window.print();
+}
+window.addEventListener('afterprint', () => { document.body.classList.remove('cetak-laporan'); $('#cetak')?.remove(); });
+async function unduh(nama, isi, tipe) {
+  const data = new Blob([isi], { type: tipe });
+  try {
+    if (diArtifact) {
+      const d = await window.claude.use('downloads');
+      if (!d) return toast('Unduhan tidak tersedia di tampilan ini');
+      await d.save({ filename: nama, data });
+    } else {
+      const a = document.createElement('a'); a.href = URL.createObjectURL(data); a.download = nama; a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    }
+  } catch (e) { toast('Unduhan dibatalkan atau gagal'); }
+}
+const unduhTabel = (nama, rows) => {
+  const sel = (v) => { let s = String(v ?? ''); if (typeof v === 'string' && /^[=+\-@]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
+  unduh(`${nama}-${hari(Date.now())}.csv`, '\ufeff' + rows.map((r) => r.map(sel).join(';')).join('\r\n'), 'text/csv');
+};
+
+/* ---------- Kerangka: setiap menu mendaftarkan diri di sini ---------- */
+const VIEW = {};                     // VIEW.nama = fungsi tampilan menu
+const SETELAH = {};                  // SETELAH.nama = dijalankan setelah menu tampil
+const HANDLER = { pindah: [], input: [], change: [], keydown: [], submit: [] };
+function render() {
+  $('#isi').innerHTML = VIEW[halaman]();
+  document.querySelectorAll('nav button').forEach((b) => b.setAttribute('aria-current', b.dataset.id === halaman ? 'page' : 'false'));
+  const n = habis().length + menipis().length, tombol = $('nav [data-id=barang]');
+  tombol.dataset.notif = n || '';
+  tombol.setAttribute('aria-label', n ? `Barang, ${n} stok habis atau menipis` : 'Barang');
+  SETELAH[halaman]?.();
+}
+const aksi = {
+  nav: (id) => { HANDLER.pindah.forEach((f) => f()); halaman = id; render(); window.scrollTo(0, 0); },
+  tutup,
+};
+document.addEventListener('click', (e) => { const b = e.target.closest('[data-a]'); if (b && !b.disabled) aksi[b.dataset.a](b.dataset.id); });
+['input', 'change', 'keydown'].forEach((j) => document.addEventListener(j, (e) => HANDLER[j].forEach((f) => f(e))));
+document.addEventListener('submit', (e) => { e.preventDefault(); HANDLER.submit.forEach((f) => f(e)); });
