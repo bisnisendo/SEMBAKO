@@ -88,7 +88,11 @@ const unduhTabel = (nama, rows) => {
 const VIEW = {};                     // VIEW.nama = fungsi tampilan menu
 const SETELAH = {};                  // SETELAH.nama = dijalankan setelah menu tampil
 const HANDLER = { pindah: [], input: [], change: [], keydown: [], submit: [] };
+const MENU_STAFF = ['kasir', 'scan', 'barang', 'stok', 'riwayat'];   // menu yang boleh dibuka Staff
+const boleh = (id) => peranSekarang() !== 'staff' || MENU_STAFF.includes(id);
 function render() {
+  if (!boleh(halaman)) halaman = 'kasir';
+  document.querySelectorAll('nav button[data-id]').forEach((b) => { b.hidden = !boleh(b.dataset.id); });
   $('#isi').innerHTML = VIEW[halaman]();
   document.querySelectorAll('nav button').forEach((b) => b.setAttribute('aria-current', b.dataset.id === halaman ? 'page' : 'false'));
   const n = habis().length + menipis().length, tombol = $('nav [data-id=barang]');
@@ -97,7 +101,7 @@ function render() {
   SETELAH[halaman]?.();
 }
 const aksi = {
-  nav: (id) => { HANDLER.pindah.forEach((f) => f()); halaman = id; render(); window.scrollTo(0, 0); },
+  nav: (id) => { if (!boleh(id)) return toast('Menu ini hanya untuk Admin'); HANDLER.pindah.forEach((f) => f()); halaman = id; render(); window.scrollTo(0, 0); },
   tutup,
 };
 document.addEventListener('click', (e) => { const b = e.target.closest('[data-a]'); if (b && !b.disabled) aksi[b.dataset.a](b.dataset.id); });
