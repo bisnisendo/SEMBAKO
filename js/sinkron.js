@@ -5,7 +5,7 @@
 const KUNCI_SB = 'kasir-sinkron-v1';
 let SB = (() => { try { return JSON.parse(localStorage.getItem(KUNCI_SB)) || {}; } catch (e) { return {}; } })();
 SB.snap = SB.snap || {};
-let sbStatus = '', sbJalan = false, sbUlang = false, sbTimer = null;
+let sbStatus = '', sbJalan = false, sbUlang = false, sbTimer = null, sbMenunggu = false;
 const simpanSB = () => { try { localStorage.setItem(KUNCI_SB, JSON.stringify(SB)); } catch (e) {} };
 const cfgSB = () => ({
   url: String(SB.url || (typeof SUPABASE_URL !== 'undefined' ? SUPABASE_URL : '')).trim().replace(/\/+$/, ''),
@@ -53,19 +53,31 @@ async function segarkanSesi(paksa) {
   }
   setSesi(await r.json());
 }
-async function masukSB(email, pass, daftar) {
+const namaPeran = (p) => (p === 'staff' ? 'Staff' : 'Admin');
+const peranSekarang = () => (sbAktif() && SB.sesi && SB.peran) || 'admin';
+async function ambilPeran() {
+  const r = await apiSB('/rest/v1/anggota?select=toko_id,peran&user_id=eq.' + SB.sesi.user.id);
+  if (!r.length) throw new Error('Akun ini belum didaftarkan sebagai Admin atau Staff toko. Jalankan supabase/akun-toko.sql.');
+  SB.toko = r[0].toko_id; SB.peran = r[0].peran; simpanSB();
+}
+async function masukSB(email, pass, peranMinta) {
   const c = cfgSB();
-  const r = await fetch(c.url + (daftar ? '/auth/v1/signup' : '/auth/v1/token?grant_type=password'), { method: 'POST', headers: { apikey: c.key, 'Content-Type': 'application/json' }, body: JSON.stringify({ email, password: pass }) });
+  const r = await fetch(c.url + '/auth/v1/token?grant_type=password', { method: 'POST', headers: { apikey: c.key, 'Content-Type': 'application/json' }, body: JSON.stringify({ email, password: pass }) });
   const j = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(pesanAuth(j));
-  if (!j.access_token) throw new Error('Akun dibuat. Cek email untuk konfirmasi, lalu tekan Masuk.');
-  if (SB.pemilik && SB.pemilik !== j.user.id) {
-    // perangkat ini sebelumnya dipakai akun lain: kosongkan data lokal agar tidak tercampur
+  setSesi(j);
+  try { await ambilPeran(); } catch (e) { SB.sesi = null; simpanSB(); throw e; }
+  if (peranMinta && SB.peran !== peranMinta) {
+    const asli = SB.peran; SB.sesi = null; SB.peran = null; simpanSB();
+    throw new Error(`Akun ini terdaftar sebagai ${namaPeran(asli)}. Tekan "Masuk sebagai ${namaPeran(asli)}".`);
+  }
+  if (SB.pemilik && SB.pemilik !== SB.toko) {
+    // perangkat ini sebelumnya dipakai toko lain: kosongkan data lokal agar tidak tercampur
     SB.snap = {}; SB.kursor = null; db = rapikan({ ...awal(), barang: [], contoh: false }); simpanLokal();
   }
-  setSesi(j); SB.pemilik = j.user.id; simpanSB();
+  SB.pemilik = SB.toko; SB.peranTerakhir = SB.peran; simpanSB();
 }
-function keluarSB() { SB.sesi = null; simpanSB(); sbStatus = ''; tampilMasuk(); }
+function keluarSB() { SB.sesi = null; SB.peran = null; simpanSB(); sbStatus = ''; halaman = 'kasir'; render(); segarAkun(); tampilMasuk(); }
 
 /* ---------- Panggilan REST ---------- */
 async function apiSB(path, opt = {}, coba = true) {
@@ -117,10 +129,11 @@ async function tarikSB() {
   if (berubah) { rapikanNomor(); rapikan(db); simpanLokal(); }
   return berubah;
 }
+const bolehTulis = (j, id) => peranSekarang() !== 'staff' || ['jual', 'barang', 'riwayat'].includes(j) || (j === 'set' && id === 'meta');
 async function dorongSB() {
-  const kini = kumpulkanSB(), uid = SB.sesi.user.id, ubah = [];
-  Object.values(kini).forEach((r) => { if (SB.snap[r.jenis + '/' + r.id] !== r.h) ubah.push({ user_id: uid, jenis: r.jenis, id: r.id, data: r.data, dihapus: false }); });
-  Object.keys(SB.snap).forEach((k) => { if (!kini[k]) { const [j, ...i] = k.split('/'); ubah.push({ user_id: uid, jenis: j, id: i.join('/'), data: null, dihapus: true }); } });
+  const kini = kumpulkanSB(), uid = SB.toko, ubah = [];
+  Object.values(kini).forEach((r) => { const k = r.jenis + '/' + r.id; if (SB.snap[k] === r.h) return; if (!bolehTulis(r.jenis, r.id)) { SB.snap[k] = r.h; return; } ubah.push({ user_id: uid, jenis: r.jenis, id: r.id, data: r.data, dihapus: false }); });
+  Object.keys(SB.snap).forEach((k) => { if (!kini[k]) { const [j, ...i] = k.split('/'); if (!bolehTulis(j, i.join('/'))) { delete SB.snap[k]; return; } ubah.push({ user_id: uid, jenis: j, id: i.join('/'), data: null, dihapus: true }); } });
   for (let i = 0; i < ubah.length; i += 100) {
     const grup = ubah.slice(i, i + 100);
     await apiSB('/rest/v1/rekaman?on_conflict=user_id,jenis,id', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify(grup) });
@@ -132,7 +145,7 @@ async function dorongSB() {
 async function sinkronSB() {
   if (!sbAktif() || !SB.sesi) return;
   if (sbJalan) { sbUlang = true; return; }
-  sbJalan = true; sbStatus = 'Menyinkronkan…'; segarStatusSB();
+  sbJalan = true; sbMenunggu = false; sbStatus = ''; segarStatusSB();
   try {
     const diterima = await tarikSB();
     await dorongSB();
@@ -142,12 +155,21 @@ async function sinkronSB() {
   sbJalan = false; segarStatusSB();
   if (sbUlang) { sbUlang = false; jadwalSinkron(); }
 }
-function jadwalSinkron() { if (!sbAktif() || !SB.sesi) return; clearTimeout(sbTimer); sbTimer = setTimeout(sinkronSB, 2500); }
+function jadwalSinkron() { if (!sbAktif() || !SB.sesi) return; sbMenunggu = true; segarAkun(); clearTimeout(sbTimer); sbTimer = setTimeout(sinkronSB, 2500); }
 
 /* ---------- Tampilan ---------- */
 const jamSB = (t) => new Date(t).toLocaleString('id-ID', { dateStyle: 'short', timeStyle: 'short' });
 const teksStatusSB = () => (SB.terakhir ? 'Terakhir sinkron ' + jamSB(SB.terakhir) : 'Belum sinkron') + (sbStatus ? ' · ' + sbStatus : '');
-function segarStatusSB() { const el = $('#statussb'); if (el) el.textContent = teksStatusSB(); }
+function segarStatusSB() { const el = $('#statussb'); if (el) el.textContent = teksStatusSB(); segarAkun(); }
+const jamPendek = (t) => new Date(t).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+function segarAkun() {
+  const el = $('#akunbar'); if (!el) return;
+  if (!sbAktif() || !SB.sesi) { el.innerHTML = ''; return; }
+  const gagal = sbStatus.startsWith('Gagal'), offline = sbStatus.startsWith('Offline');
+  const kelas = sbJalan || sbMenunggu ? 'proses' : gagal ? 'gagal' : offline ? 'offline' : SB.terakhir ? 'ok' : 'offline';
+  const teks = sbJalan ? 'Menyinkronkan…' : sbMenunggu ? 'Menyimpan…' : gagal ? 'Gagal sinkron' : offline ? 'Offline · tersimpan di perangkat' : SB.terakhir ? 'Tersimpan online · ' + jamPendek(SB.terakhir) : 'Belum sinkron';
+  el.innerHTML = `<span class="peranlabel ${SB.peran === 'staff' ? 'staff' : 'admin'}">${namaPeran(SB.peran)}</span><span class="muted akun-email">${esc(SB.sesi.user.email || '')}</span><span class="sinkron ${kelas}" title="${esc(sbStatus || teksStatusSB())}"><i></i>${esc(teks)}</span><button data-a="keluarakun">Keluar</button>`;
+}
 function panelSinkron() {
   const c = cfgSB();
   const kepala = '<h3>Sinkron online (Supabase)</h3>';
@@ -156,7 +178,7 @@ function panelSinkron() {
     <label>Project URL<input name="url" required placeholder="https://xxxx.supabase.co" value="${esc(c.url)}"></label>
     <label>Kunci anon / publishable<input name="key" required autocomplete="off" value="${esc(c.key)}"></label>
     <button class="pri">Simpan & sambungkan</button></form>`;
-  return `<div class="panel form">${kepala}<p style="margin:0">Terhubung sebagai <b>${esc(SB.sesi?.user?.email || '-')}</b></p>
+  return `<div class="panel form">${kepala}<p style="margin:0">Terhubung sebagai <b>${esc(SB.sesi?.user?.email || '-')}</b> (${namaPeran(SB.peran)})</p>
     <p class="muted" style="margin:0" id="statussb">${esc(teksStatusSB())}</p>
     <div class="wrap"><button class="pri" data-a="sinkronsekarang">Sinkron sekarang</button><button data-a="keluarakun">Keluar akun</button><button class="bad" data-a="putussb">Putuskan Supabase</button></div></div>`;
 }
@@ -164,37 +186,42 @@ function tampilMasuk(pesan = '') {
   $('#masuk')?.remove();
   const c = cfgSB(), el = document.createElement('div'); el.id = 'masuk'; el.className = 'masuk';
   el.innerHTML = `<form class="panel form kartu" id="fmasuk"><h2 style="margin:0">Masuk ke Kasir Sembako</h2>
-    <p class="muted" style="margin:0">Data toko tersimpan online dan sama di semua perangkat.</p>
+    <p class="muted" style="margin:0">Isi email dan password, lalu pilih masuk sebagai siapa.</p>
     <label>Email<input name="email" type="email" required autocomplete="username"></label>
     <label>Password<input name="password" type="password" required minlength="6" autocomplete="current-password"></label>
     <p class="bad" id="pesanmasuk" role="alert" style="margin:0">${esc(pesan)}</p>
-    <div class="wrap"><button class="pri">Masuk</button><button type="button" data-a="daftarsb">Daftar akun baru</button></div>
+    <div class="masuk-peran"><button type="button" class="pri besar" data-a="masukadmin"><b>Masuk sebagai Admin</b><small>Semua menu, laporan, dan pengaturan</small></button>
+    <button type="button" class="besar" data-a="masukstaff"><b>Masuk sebagai Staff</b><small>Kasir, Scan, Stok, Barang, Riwayat</small></button></div>
     <details><summary class="muted">Atur sambungan Supabase</summary><div class="form" style="margin-top:8px">
     <label>Project URL<input name="url" value="${esc(c.url)}"></label><label>Kunci anon / publishable<input name="key" autocomplete="off" value="${esc(c.key)}"></label></div></details></form>`;
   document.body.appendChild(el);
 }
-async function kirimMasuk(daftar) {
+async function kirimMasuk(peranMinta) {
   const f = $('#fmasuk'), v = Object.fromEntries(new FormData(f)), tampil = (t) => { $('#pesanmasuk').textContent = t; };
   if (!v.email || !v.password) return tampil('Isi email dan password.');
   if (v.url && v.key) { SB.url = v.url.trim(); SB.key = v.key.trim(); simpanSB(); }
   if (!sbAktif()) return tampil('Isi Project URL dan kunci Supabase dulu.');
   tampil('Memproses…');
-  try { await masukSB(v.email.trim(), v.password, daftar); } catch (e) { return tampil(e instanceof TypeError ? 'Tidak ada koneksi internet atau alamat Supabase salah.' : e.message); }
-  $('#masuk').remove(); render(); sinkronSB();
+  try { await masukSB(v.email.trim(), v.password, peranMinta); } catch (e) { return tampil(e instanceof TypeError ? 'Tidak ada koneksi internet atau alamat Supabase salah.' : e.message); }
+  $('#masuk').remove(); halaman = 'kasir'; render(); segarAkun(); sinkronSB();
 }
 Object.assign(aksi, {
   sinkronsekarang: () => { sinkronSB(); },
   keluarakun: keluarSB,
   putussb: () => tanya('Putuskan sambungan Supabase? Data di perangkat ini tetap ada.', () => { SB = { snap: {} }; simpanSB(); render(); }),
-  daftarsb: () => kirimMasuk(true),
+  masukadmin: () => kirimMasuk('admin'),
+  masukstaff: () => kirimMasuk('staff'),
 });
 HANDLER.submit.push((e) => {
-  if (e.target.id === 'fmasuk') kirimMasuk(false);
+  if (e.target.id === 'fmasuk') kirimMasuk(null);
   if (e.target.id === 'fsb') { const v = Object.fromEntries(new FormData(e.target)); SB.url = v.url.trim(); SB.key = v.key.trim(); simpanSB(); render(); tampilMasuk(); }
 });
 function mulaiSinkron() {
   if (!sbAktif()) return;
-  if (!SB.sesi) tampilMasuk(); else sinkronSB();
+  if (!SB.sesi) tampilMasuk();
+  else if (!SB.peran) ambilPeran().then(() => { render(); sinkronSB(); }).catch((e) => { sbStatus = e instanceof TypeError ? 'Offline, akan dicoba lagi' : 'Gagal: ' + e.message; segarStatusSB(); });
+  else sinkronSB();
+  segarAkun();
   setInterval(() => { if (!document.hidden) sinkronSB(); }, 30000);
   window.addEventListener('online', sinkronSB);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) sinkronSB(); });
