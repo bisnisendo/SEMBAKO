@@ -42,7 +42,7 @@ function ubahJumlah(id, q) {
 }
 function viewKasir() {
   const kategori = ['Semua', ...new Set(db.barang.map((b) => b.kategori))];
-  return `<div class="head"><div><h1>${esc(db.toko.nama)}</h1><span class="muted">${new Date().toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</span></div></div>
+  return `
   <div class="peringatan">${menipis().length ? `<button class="notif" data-a="lihatstok" data-id="Menipis">⚠ ${menipis().length} barang menipis</button>` : ''}${habis().length ? `<button class="notif kosong" data-a="lihatstok" data-id="Habis">⛔ ${habis().length} barang habis</button>` : ''}</div>
   <div class="pos"><section style="min-width:0">
     <input id="cari" type="search" placeholder="Cari nama barang atau scan barcode, lalu Enter" value="${esc(cari)}" aria-label="Cari barang">
