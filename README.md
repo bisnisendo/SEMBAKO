@@ -1,4 +1,5 @@
-# Kasir Sembako
+[README.md](https://github.com/user-attachments/files/35960318/README.md)
+# Citimarket
 
 Aplikasi kasir untuk toko sembako: kasir, barang & stok dengan foto, data stok, riwayat barang masuk/keluar (bisa dicetak per bulan), data supplier & klien (termasuk rekening), peringatan stok (3 ke bawah), laporan, utang, struk, cadangan data.
 
@@ -24,14 +25,15 @@ Cara kerja tiap file menu: mendaftarkan tampilannya (`VIEW.nama = ...`), tomboln
 Membuat ulang `index.html` dan berkas satu-file: `python3 build.py Kasir-Satu-File.html Pratinjau.html`.
 
 ## Sambungkan ke Supabase (login + sinkron antar perangkat)
-1. Buat proyek di supabase.com. Buka **SQL Editor**, tempel isi `supabase/skema.sql`, tekan **Run**.
+1. Buat proyek di supabase.com. Buka **SQL Editor**, tempel isi `supabase/skema.sql` (sudah termasuk izin akses tabel), tekan **Run**. Bila muncul "permission denied for table rekaman", jalankan ulang bagian `grant` di akhir file itu.
 2. Buka **Project Settings → API**. Salin **Project URL** dan kunci **anon / publishable**. Jangan pakai kunci `service_role` atau `secret`.
 3. Isi keduanya di `js/supabase-config.js`, atau cukup buka aplikasi lalu **Toko → Backup → Sinkron online** dan isi di sana.
-4. Muncul layar masuk. Tekan **Daftar akun baru** (email + password), lalu masuk. Data di perangkat itu langsung terkirim.
-5. Di HP atau laptop lain: sambungkan dengan URL dan kunci yang sama, lalu masuk dengan akun yang sama. Data toko ikut turun.
-6. Sesudah akun toko dibuat, matikan pendaftaran umum: **Authentication → Sign In / Providers → Allow new users to sign up = off**. Bila ingin tanpa konfirmasi email, matikan juga **Confirm email**.
+4. Buat dua akun di **Authentication → Users → Add user** (centang *Auto Confirm User*): satu untuk Admin, satu untuk Staff. Buka `supabase/akun-toko.sql`, ganti kedua email, lalu **Run**. Ini mendaftarkan Admin sebagai pemilik toko dan Staff sebagai anggota toko.
+5. Buka aplikasi: muncul layar masuk dengan dua tombol besar, **Masuk sebagai Admin** dan **Masuk sebagai Staff**. Staff hanya melihat menu Kasir, Scan, Barang, Stok dan Riwayat.
+6. Di bagian atas tiap halaman selalu tampil peran, email, status sinkron (Tersimpan online / Menyinkronkan / Offline / Gagal) dan tombol Keluar.
+7. Matikan pendaftaran umum: **Authentication → Sign In / Providers → Allow new users to sign up = off**.
 
-Cara kerja: data utama tetap di browser (jalan tanpa internet). Tiap perubahan dikirim ke tabel `rekaman`; perangkat lain mengambilnya otomatis (tiap 30 detik, saat aplikasi dibuka kembali, dan saat internet kembali). Satu akun = satu toko; kasir dan pemilik memakai akun yang sama. Keamanan: aturan Row Level Security membuat tiap akun hanya bisa membaca dan mengubah datanya sendiri.
+Cara kerja: data utama tetap di browser (jalan tanpa internet). Tiap perubahan dikirim ke tabel `rekaman`; perangkat lain mengambilnya otomatis (tiap 30 detik, saat aplikasi dibuka kembali, dan saat internet kembali). Satu toko = satu Admin + anggota Staff yang berbagi data. Keamanan: Row Level Security; Staff hanya boleh menulis penjualan, barang, riwayat dan setting dasar, selain itu hanya Admin.
 
 Batasan sinkron:
 - Bila dua perangkat mengubah catatan yang sama sebelum sempat sinkron, perubahan yang terkirim terakhir yang dipakai.
