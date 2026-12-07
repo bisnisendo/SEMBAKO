@@ -167,8 +167,8 @@ function segarAkun() {
   if (!sbAktif() || !SB.sesi) { el.innerHTML = ''; return; }
   const gagal = sbStatus.startsWith('Gagal'), offline = sbStatus.startsWith('Offline');
   const kelas = sbJalan || sbMenunggu ? 'proses' : gagal ? 'gagal' : offline ? 'offline' : SB.terakhir ? 'ok' : 'offline';
-  const teks = sbJalan ? 'Menyinkronkan…' : sbMenunggu ? 'Menyimpan…' : gagal ? 'Gagal sinkron' : offline ? 'Offline · tersimpan di perangkat' : SB.terakhir ? 'Tersimpan online · ' + jamPendek(SB.terakhir) : 'Belum sinkron';
-  el.innerHTML = `<span class="peranlabel ${SB.peran === 'staff' ? 'staff' : 'admin'}">${namaPeran(SB.peran)}</span><span class="muted akun-email">${esc(SB.sesi.user.email || '')}</span><span class="sinkron ${kelas}" title="${esc(sbStatus || teksStatusSB())}"><i></i>${esc(teks)}</span><button data-a="keluarakun">Keluar</button>`;
+  const teks = sbJalan ? 'Menyinkronkan…' : sbMenunggu ? 'Menyimpan…' : gagal ? 'Gagal' : offline ? 'Offline' : SB.terakhir ? 'Tersimpan ' + jamPendek(SB.terakhir) : 'Belum sinkron';
+  el.innerHTML = `<div class="pil" title="${esc(SB.sesi.user.email || '')}"><span class="peranlabel ${SB.peran === 'staff' ? 'staff' : 'admin'}">${namaPeran(SB.peran)}</span><span class="sinkron ${kelas}" title="${esc(sbStatus || teksStatusSB())}"><i></i>${esc(teks)}</span><button data-a="keluarakun">Keluar</button></div>`;
 }
 function panelSinkron() {
   const c = cfgSB();
