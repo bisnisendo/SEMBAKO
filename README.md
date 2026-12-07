@@ -1,4 +1,4 @@
-[README.md](https://github.com/user-attachments/files/35960318/README.md)
+[README.md](https://github.com/user-attachments/files/35962135/README.md)
 # Citimarket
 
 Aplikasi kasir untuk toko sembako: kasir, barang & stok dengan foto, data stok, riwayat barang masuk/keluar (bisa dicetak per bulan), data supplier & klien (termasuk rekening), peringatan stok (3 ke bawah), laporan, utang, struk, cadangan data.
