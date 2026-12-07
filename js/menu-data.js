@@ -9,7 +9,7 @@ const JENIS = {
 };
 let tabData = 'supplier';
 JENIS.karyawan = { judul: 'Karyawan', kolom: [['nama', 'Nama lengkap', 'required maxlength="40"'], ['jabatan', 'Jabatan / posisi', 'maxlength="30"'], ['status', 'Status karyawan', '', ['Aktif', 'Nonaktif']], ['jk', 'Jenis kelamin', '', ['Laki-laki', 'Perempuan']], ['lahirtempat', 'Tempat lahir', 'maxlength="30"'], ['lahirtgl', 'Tanggal lahir', 'type="date"'], ['ktp', 'No. KTP', 'inputmode="numeric" maxlength="20"'], ['hp', 'No. HP / WhatsApp', 'inputmode="tel" maxlength="20"'], ['email', 'Email', 'type="email" maxlength="60"'], ['alamat', 'Alamat', 'maxlength="100"'], ['kota', 'Kota', 'maxlength="30"'], ['masuk', 'Tanggal mulai kerja', 'type="date"'], ['gaji', 'Gaji pokok per bulan (Rp)', 'inputmode="numeric" maxlength="12"'], ...REKENING, ['darurat', 'Kontak darurat (nama)', 'maxlength="40"'], ['daruratHp', 'No. HP kontak darurat', 'inputmode="tel" maxlength="20"'], ['catatan', 'Catatan', 'maxlength="100"']] };
-function kartuData(x) {
+function detailData(x) {
   const isi = JENIS[tabData].kolom.slice(1).filter(([k]) => x[k]).map(([k, l]) => `<dt>${l}</dt><dd>${esc(x[k])}</dd>`).join('');
   let ringkas;
   if (tabData === 'supplier') {
@@ -22,13 +22,22 @@ function kartuData(x) {
     const total = (l) => rp(l.reduce((a, t) => a + t.total, 0));
     ringkas = `${tr.length} transaksi · belanja ${total(tr)} · <span class="bad">utang ${total(tr.filter((t) => !t.lunas))}</span>`;
   }
-  return `<div class="panel"><div class="row"><h3>${esc(x.nama)}</h3><button data-a="editdata" data-id="${esc(x.id)}">Ubah</button></div><dl>${isi}</dl><small class="muted">${ringkas}</small></div>`;
+  return `<dl>${isi || '<dt>Belum ada data lain</dt><dd></dd>'}</dl><p class="muted" style="margin:8px 0 0">${ringkas}</p>`;
+}
+function barisData(x, i) {
+  return `<tr><td class="num">${i + 1}</td><td><button class="tautan" data-a="lihatdata" data-id="${esc(x.id)}">${esc(x.nama)}</button></td><td>${esc(x.alamat || '-')}</td><td>${esc(x.hp || '-')}</td></tr>`;
 }
 function viewData() {
   const judul = JENIS[tabData].judul;
   return `<div class="head"><h1>Data</h1><button class="pri" data-a="editdata">+ Tambah ${judul.toLowerCase()}</button></div>
   <div class="chips">${Object.entries(JENIS).map(([k, j]) => `<button data-a="tabdata" data-id="${k}" aria-pressed="${k === tabData}">Data ${j.judul} (${db[k].length})</button>`).join('')}</div>
-  <div class="two">${db[tabData].map(kartuData).join('') || `<p class="muted">Belum ada ${judul.toLowerCase()}. Tekan "Tambah ${judul.toLowerCase()}".</p>`}</div>`;
+  <div class="panel tabelbungkus">${db[tabData].length ? `<table class="tabeldata"><thead><tr><th>No. ID</th><th>Nama ${judul}</th><th>Alamat</th><th>No. HP</th></tr></thead><tbody>${db[tabData].map(barisData).join('')}</tbody></table>` : `<p class="muted" style="margin:0">Belum ada ${judul.toLowerCase()}. Tekan "Tambah ${judul.toLowerCase()}".</p>`}</div>`;
+}
+function lihatData(id) {
+  const x = db[tabData].find((y) => y.id === id); if (!x) return;
+  const no = db[tabData].indexOf(x) + 1;
+  modal(`<div class="form"><h2>${esc(x.nama)}</h2><p class="muted" style="margin:0">${JENIS[tabData].judul} · No. ID ${no}</p>${detailData(x)}
+  <div class="wrap"><button class="pri" data-a="editdata" data-id="${esc(x.id)}">Update</button><button type="button" data-a="tutup">Tutup</button></div></div>`);
 }
 function formData(id) {
   const x = db[tabData].find((y) => y.id === id) || {}, j = JENIS[tabData];
@@ -46,6 +55,7 @@ function simpanData(form) {
 VIEW.data = viewData;
 Object.assign(aksi, {
   tabdata: (id) => { tabData = id; render(); },
+  lihatdata: lihatData,
   editdata: formData,
   hapusdata: (id) => tanya('Hapus data ini?', () => { db[tabData] = db[tabData].filter((x) => x.id !== id); if (tabData === 'supplier') db.barang.forEach((b) => { if (b.supplier === id) b.supplier = ''; });
     if (tabData === 'karyawan') Object.values(db.absen).forEach((d) => { delete d[id]; }); simpan(); render(); }),
