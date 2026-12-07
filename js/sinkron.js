@@ -185,7 +185,7 @@ function panelSinkron() {
 function tampilMasuk(pesan = '') {
   $('#masuk')?.remove();
   const c = cfgSB(), el = document.createElement('div'); el.id = 'masuk'; el.className = 'masuk';
-  el.innerHTML = `<form class="panel form kartu" id="fmasuk"><h2 style="margin:0">Masuk ke Kasir Sembako</h2>
+  el.innerHTML = `<form class="panel form kartu" id="fmasuk"><div class="merek"><svg viewBox="0 -8 180 198" aria-hidden="true"><path d="M62 40V30a28 28 0 0 1 56 0V40" fill="none" stroke="#F28C28" stroke-width="10" stroke-linecap="round"/><path d="M10 40H170L160 170a14 14 0 0 1-14 13H34a14 14 0 0 1-14-13Z" fill="#0F6E7A"/><path d="M26 74H44L60 144H140" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/><rect x="50" y="88" width="102" height="50" rx="8" fill="#fff"/><circle cx="72" cy="162" r="10" fill="#F28C28"/><circle cx="128" cy="162" r="10" fill="#F28C28"/></svg><div><b><span>Citi</span><i>market</i></b><small>BELANJA DEKAT, HEMAT TERASA</small></div></div>
     <label>Email<input name="email" type="email" required autocomplete="username"></label>
     <label>Password<input name="password" type="password" required minlength="6" autocomplete="current-password"></label>
     <p class="bad" id="pesanmasuk" role="alert" style="margin:0">${esc(pesan)}</p>
