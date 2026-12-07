@@ -27,11 +27,21 @@ function detailData(x) {
 function barisData(x, i) {
   return `<tr><td class="num">${i + 1}</td><td><button class="tautan" data-a="lihatdata" data-id="${esc(x.id)}">${esc(x.nama)}</button></td><td>${esc(x.alamat || '-')}</td><td>${esc(x.hp || '-')}</td></tr>`;
 }
+let cariD = '';
+function isiTabelData() {
+  const judul = JENIS[tabData].judul, q = cariD.trim().toLowerCase();
+  const semua = db[tabData].map((x, i) => [x, i]);
+  const cocok = q ? semua.filter(([x]) => JENIS[tabData].kolom.some(([k]) => String(x[k] || '').toLowerCase().includes(q))) : semua;
+  if (!db[tabData].length) return `<div class="panel"><p class="muted" style="margin:0">Belum ada ${judul.toLowerCase()}. Tekan "Tambah ${judul.toLowerCase()}".</p></div>`;
+  if (!cocok.length) return `<div class="panel"><p class="muted" style="margin:0">Tidak ada ${judul.toLowerCase()} yang cocok dengan "${esc(cariD)}".</p></div>`;
+  return `<div class="panel tabelbungkus"><table class="tabeldata"><thead><tr><th>No. ID</th><th>Nama ${judul}</th><th>Alamat</th><th>No. HP</th></tr></thead><tbody>${cocok.map(([x, i]) => barisData(x, i)).join('')}</tbody></table></div>`;
+}
 function viewData() {
   const judul = JENIS[tabData].judul;
   return `<div class="head"><h1>Data</h1><button class="pri" data-a="editdata">+ Tambah ${judul.toLowerCase()}</button></div>
   <div class="chips">${Object.entries(JENIS).map(([k, j]) => `<button data-a="tabdata" data-id="${k}" aria-pressed="${k === tabData}">Data ${j.judul} (${db[k].length})</button>`).join('')}</div>
-  <div class="panel tabelbungkus">${db[tabData].length ? `<table class="tabeldata"><thead><tr><th>No. ID</th><th>Nama ${judul}</th><th>Alamat</th><th>No. HP</th></tr></thead><tbody>${db[tabData].map(barisData).join('')}</tbody></table>` : `<p class="muted" style="margin:0">Belum ada ${judul.toLowerCase()}. Tekan "Tambah ${judul.toLowerCase()}".</p>`}</div>`;
+  <input type="search" id="caridata" placeholder="Cari ${judul.toLowerCase()} (nama, alamat, no. HP)" aria-label="Cari ${judul.toLowerCase()}" value="${esc(cariD)}" style="margin-bottom:12px">
+  <div id="tabeldata">${isiTabelData()}</div>`;
 }
 function lihatData(id) {
   const x = db[tabData].find((y) => y.id === id); if (!x) return;
@@ -54,10 +64,13 @@ function simpanData(form) {
 }
 VIEW.data = viewData;
 Object.assign(aksi, {
-  tabdata: (id) => { tabData = id; render(); },
+  tabdata: (id) => { tabData = id; cariD = ''; render(); },
   lihatdata: lihatData,
   editdata: formData,
   hapusdata: (id) => tanya('Hapus data ini?', () => { db[tabData] = db[tabData].filter((x) => x.id !== id); if (tabData === 'supplier') db.barang.forEach((b) => { if (b.supplier === id) b.supplier = ''; });
     if (tabData === 'karyawan') Object.values(db.absen).forEach((d) => { delete d[id]; }); simpan(); render(); }),
 });
 HANDLER.submit.push((e) => { if (e.target.getAttribute('id') === 'fdata') simpanData(e.target); });
+
+HANDLER.input.push((e) => { if (e.target.id === 'caridata') { cariD = e.target.value; $('#tabeldata').innerHTML = isiTabelData(); } });
+HANDLER.pindah.push(() => { cariD = ''; });
