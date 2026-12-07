@@ -1,8 +1,8 @@
 /* Tata letak: menu samping (HP: menu bawah) + isi; di Kasir, keranjang di kanan (HP: laci bawah) */
-:root{--bg:#f2f6f3;--card:#fff;--ink:#10261d;--muted:#5d7168;--line:#dce7e0;--brand:#0b7a53;--brand-ink:#fff;--soft:#e2f2ea;--mango:#ffb224;--mango-ink:#3a2600;--bad:#c4372b;--art:#eaf3ee;
---display:"Bricolage Grotesque",system-ui,sans-serif;--body:"Plus Jakarta Sans",system-ui,sans-serif}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1612;--card:#15221c;--ink:#e7f2ec;--muted:#93a99e;--line:#26372f;--brand:#35c48d;--brand-ink:#04150d;--soft:#1c3328;--bad:#ff8277;--art:#1d2e26;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#0d1612;--card:#15221c;--ink:#e7f2ec;--muted:#93a99e;--line:#26372f;--brand:#35c48d;--brand-ink:#04150d;--soft:#1c3328;--bad:#ff8277;--art:#1d2e26;color-scheme:dark}
+:root{--bg:#eef5f6;--card:#fff;--ink:#0c2a2f;--muted:#55696d;--line:#d6e3e5;--brand:#0F6E7A;--brand-ink:#fff;--soft:#dcecee;--mango:#F28C28;--mango-ink:#3a2600;--bad:#c4372b;--art:#e8f1f2;
+--display:"Trebuchet MS",Verdana,sans-serif;--body:"Trebuchet MS",Verdana,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b1a1d;--card:#12262a;--ink:#e4f1f2;--muted:#8fa8ac;--line:#234046;--brand:#3db4c2;--brand-ink:#04181b;--soft:#17353a;--bad:#ff8277;--art:#1a3237;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0b1a1d;--card:#12262a;--ink:#e4f1f2;--muted:#8fa8ac;--line:#234046;--brand:#3db4c2;--brand-ink:#04181b;--soft:#17353a;--bad:#ff8277;--art:#1a3237;color-scheme:dark}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 var(--body)}
 button,input,select{font:inherit;color:inherit}
@@ -19,7 +19,8 @@ h1{font-size:24px}h2{font-size:18px}h3{font-size:15px}
 .pri{background:var(--brand);border-color:var(--brand);color:var(--brand-ink)}
 .app{display:grid;grid-template-columns:92px minmax(0,1fr);min-height:100vh}
 nav{background:var(--card);border-right:1px solid var(--line);padding:14px 8px;display:flex;flex-direction:column;gap:6px;position:sticky;top:env(safe-area-inset-top,0px);height:100vh}
-nav .logo{width:46px;height:46px;border-radius:14px;background:var(--mango);color:var(--mango-ink);display:grid;place-items:center;margin:0 auto 12px;font:800 20px var(--display)}
+nav .logo{width:46px;height:46px;border-radius:14px;background:#fff;display:grid;place-items:center;margin:0 auto 12px;padding:6px}nav .logo svg{width:100%;height:100%}
+.merek{display:flex;align-items:center;gap:12px}.merek svg{width:52px;height:58px;flex:none}.merek b{font:700 30px/1 var(--display)}.merek b i{font-style:normal;color:#F28C28}.merek b span{color:var(--brand)}.merek small{display:block;font:500 11px var(--body);letter-spacing:.08em;color:var(--muted);margin-top:5px}
 nav button{border:0;background:none;display:grid;justify-items:center;gap:4px;font-size:11px;color:var(--muted);padding:10px 2px}
 nav button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 nav button[aria-current="page"]{background:var(--soft);color:var(--brand)}
