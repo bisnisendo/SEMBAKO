@@ -9,13 +9,13 @@ function daftarBarang() {
   const kelompok = (katB === 'Semua' ? kategoriBarang() : [katB]).map((nama) => {
     const list = db.barang.filter((b) => b.kategori === nama && (b.nama.toLowerCase().includes(k) || String(b.kode).includes(k)));
     if (!list.length) return '';
-    return `<section class="kelompok"><h2>${esc(nama)} <small class="muted">${list.length} barang</small></h2><div class="grid">${list.map((b) => `<button class="item ${b.stok <= BATAS ? status(b).toLowerCase() : ''}" data-a="edit" data-id="${esc(b.id)}">
+    return `<section class="kelompok"><h2>${esc(nama)} <small class="muted">${list.length} barang</small></h2><div class="grid">${list.map((b) => `<button class="item ${b.stok <= BATAS ? status(b).toLowerCase() : ''}" ${staff() ? '' : `data-a="edit" data-id="${esc(b.id)}"`}>
       <img class="pic" src="${foto(b)}" alt="">
       ${b.stok <= BATAS ? `<span class="badge">${b.stok <= 0 ? 'Habis' : 'Menipis'}</span>` : ''}
       <span class="nm">${esc(b.nama)}</span><span class="pr num">${rp(b.jual)}</span>
       <small class="num">Modal ${rp(b.modal)}</small>
       <small class="num ${b.stok <= BATAS ? 'bad' : ''}">Stok ${b.stok} ${esc(b.satuan)}</small>
-      <span class="ubah">Ubah</span></button>`).join('')}</div></section>`;
+      ${staff() ? '' : '<span class="ubah">Ubah</span>'}</button>`).join('')}</div></section>`;
   }).join('');
   return kelompok || '<p class="muted">Barang tidak ditemukan.</p>';
 }
@@ -23,13 +23,15 @@ function viewBarang() {
   const kategori = kategoriBarang();
   if (katB !== 'Semua' && !kategori.includes(katB)) katB = 'Semua';
   const jumlah = (k) => k === 'Semua' ? db.barang.length : db.barang.filter((b) => b.kategori === k).length;
-  return `<div class="head"><h1>Barang & Stok</h1><button class="pri" data-a="edit">+ Tambah barang</button></div>
+  return `<div class="head"><h1>Barang & Stok</h1>${staff() ? '' : '<button class="pri" data-a="edit">+ Tambah barang</button>'}</div>
   <input id="caribarang" type="search" placeholder="Cari nama barang atau barcode" value="${esc(cariB)}" aria-label="Cari barang">
   <div class="chips">${['Semua', ...kategori].map((k) => `<button data-a="katbarang" data-id="${esc(k)}" aria-pressed="${k === katB}">${esc(k)} (${jumlah(k)})</button>`).join('')}</div>
   <div id="daftarbarang">${daftarBarang()}</div>`;
 }
 let fotoBaru = '';
+const staff = () => peranSekarang() === 'staff';
 function formBarang(id) {
+  if (staff()) return toast('Hanya Admin yang bisa menambah atau mengubah barang');
   const b = cariBarang(id) || { nama: '', kategori: katB === 'Semua' ? 'Sembako' : katB, satuan: 'pcs', modal: '', jual: '', stok: '', min: 5, kode: '', foto: '', gbr: ['kotak', '#9bbfae', 'BARANG'] };
   fotoBaru = b.foto;
   const f = (n, l, extra = '') => `<label>${l}<input name="${n}" value="${esc(b[n])}" ${extra}></label>`;
@@ -57,6 +59,7 @@ function kecilkanFoto(file) {
   img.src = url;
 }
 function simpanBarang(form) {
+  if (staff()) return toast('Hanya Admin yang bisa mengubah barang');
   const v = Object.fromEntries(new FormData(form)), id = form.dataset.id;
   const kode = v.kode.trim();
   if (!v.nama.trim()) return toast('Nama barang belum diisi');
@@ -74,7 +77,7 @@ VIEW.barang = viewBarang;
 Object.assign(aksi, {
   katbarang: (id) => { katB = id; render(); },
   edit: formBarang,
-  hapus: (id) => tanya('Hapus barang ini?', () => { db.barang = db.barang.filter((b) => b.id !== id); delete keranjang[id]; delete beli[id]; simpan(); render(); }),
+  hapus: (id) => staff() ? toast('Hanya Admin yang bisa menghapus barang') : tanya('Hapus barang ini?', () => { db.barang = db.barang.filter((b) => b.id !== id); delete keranjang[id]; delete beli[id]; simpan(); render(); }),
 });
 HANDLER.input.push((e) => { if (e.target.id === 'caribarang') { cariB = e.target.value; $('#daftarbarang').innerHTML = daftarBarang(); } });
 HANDLER.change.push((e) => { if (e.target.id === 'berkasfoto' && e.target.files[0]) kecilkanFoto(e.target.files[0]); });
