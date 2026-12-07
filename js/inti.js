@@ -91,10 +91,16 @@ const SETELAH = {};                  // SETELAH.nama = dijalankan setelah menu t
 const HANDLER = { pindah: [], input: [], change: [], keydown: [], submit: [] };
 const MENU_STAFF = ['kasir', 'scan', 'barang', 'stok', 'riwayat'];   // menu yang boleh dibuka Staff
 const boleh = (id) => peranSekarang() !== 'staff' || MENU_STAFF.includes(id);
+const NAMA_MENU = { kasir: 'Kasir', scan: 'Scan', barang: 'Barang', stok: 'Stok', riwayat: 'Riwayat', data: 'Data', laporan: 'Laporan', toko: 'Toko', absensi: 'Absensi' };
+const LOGO = '<svg viewBox="0 -8 180 198" aria-hidden="true"><path d="M62 40V30a28 28 0 0 1 56 0V40" fill="none" stroke="#F28C28" stroke-width="10" stroke-linecap="round"/><path d="M10 40H170L160 170a14 14 0 0 1-14 13H34a14 14 0 0 1-14-13Z" fill="#0F6E7A"/><path d="M26 74H44L60 144H140" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/><rect x="50" y="88" width="102" height="50" rx="8" fill="#fff"/><circle cx="72" cy="162" r="10" fill="#F28C28"/><circle cx="128" cy="162" r="10" fill="#F28C28"/></svg>';
+function kepalaMerek() {
+  const n = db.toko.nama || 'Citimarket', nama = n === 'Citimarket' ? '<span>Citi</span><i>market</i>' : '<span>' + esc(n) + '</span>';
+  return `<header class="kepala"><div class="merek">${LOGO}<b>${nama}</b></div><h1>${NAMA_MENU[halaman] || ''}</h1><span class="muted">${new Date().toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</span></header>`;
+}
 function render() {
   if (!boleh(halaman)) halaman = 'kasir';
   document.querySelectorAll('nav button[data-id]').forEach((b) => { b.hidden = !boleh(b.dataset.id); });
-  $('#isi').innerHTML = VIEW[halaman]();
+  $('#isi').innerHTML = kepalaMerek() + VIEW[halaman]();
   document.querySelectorAll('nav button').forEach((b) => b.setAttribute('aria-current', b.dataset.id === halaman ? 'page' : 'false'));
   const n = habis().length + menipis().length, tombol = $('nav [data-id=barang]');
   tombol.dataset.notif = n || '';
