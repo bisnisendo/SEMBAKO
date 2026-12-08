@@ -47,8 +47,8 @@ function dataBackup() {
   const sup = (id) => db.supplier.find((s) => s.id === id)?.nama || '', wkt = (t) => new Date(t).toLocaleString('id-ID');
   const dari = (k) => [JENIS[k].kolom.map(([, l]) => l), ...db[k].map((x) => JENIS[k].kolom.map(([f]) => x[f] ?? ''))];
   const nama = (id) => db.karyawan.find((x) => x.id === id)?.nama || id;
-  const jual = [['No. transaksi', 'Waktu', 'Cara bayar', 'Klien', 'Status', 'Barang', 'Qty', 'Satuan', 'Harga jual', 'Subtotal', 'Diskon transaksi', 'Total transaksi']];
-  [...db.jual].sort((a, b) => a.waktu - b.waktu).forEach((t) => t.item.forEach((i, n) => jual.push([t.no, wkt(t.waktu), t.metode, t.pelanggan || '', t.lunas ? 'Lunas' : 'Utang', i.nama, i.qty, i.satuan || '', i.jual, i.qty * i.jual, n ? '' : t.diskon || 0, n ? '' : t.total])));
+  const jual = [['No. transaksi', 'Waktu', 'Cara bayar', 'Kasir', 'Klien', 'Status', 'Barang', 'Qty', 'Satuan', 'Harga jual', 'Subtotal', 'Diskon transaksi', 'Total transaksi']];
+  [...db.jual].sort((a, b) => a.waktu - b.waktu).forEach((t) => t.item.forEach((i, n) => jual.push([t.no, wkt(t.waktu), t.metode, t.kasir || '', t.pelanggan || '', t.lunas ? 'Lunas' : 'Utang', i.nama, i.qty, i.satuan || '', i.jual, i.qty * i.jual, n ? '' : t.diskon || 0, n ? '' : t.total])));
   const absen = [['Tanggal', 'Karyawan', 'Status', 'Jam masuk', 'Jam pulang', 'Catatan']];
   Object.keys(db.absen).sort().forEach((d) => Object.entries(db.absen[d]).forEach(([id, r]) => absen.push([d, nama(id), r.status || '', r.masuk || '', r.pulang || '', r.catatan || ''])));
   const t = db.toko, b = db.bayar;
