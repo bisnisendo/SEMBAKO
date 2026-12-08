@@ -1,10 +1,8 @@
-[
-  {
-    "relation": ["delegate_permission/common.handle_all_urls"],
-    "target": {
-      "namespace": "android_app",
-      "package_name": "GANTI_DENGAN_PACKAGE_ID",
-      "sha256_cert_fingerprints": ["GANTI_DENGAN_SHA256_FINGERPRINT"]
-    }
-  }
-]
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "com.citimarket.kasir",
+        "sha256_cert_fingerprints": ["50:22:27:42:37:22:2B:66:9A:7D:9B:00:21:7C:93:B3:46:5E:7B:56:1D:56:18:B3:7B:9F:E5:4B:FC:D2:0E:AC"]
+      }
+    }]
