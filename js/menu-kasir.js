@@ -53,7 +53,10 @@ function viewKasir() {
 }
 const aktifBayar = () => { const a = METODE_BAYAR.filter((m) => db.bayar.aktif[m]); return a.length ? a : ['Tunai']; };
 const METODE_BAYAR = ['Tunai', 'QRIS', 'Transfer', 'Utang'];
+let kasirTerakhir = '';
+const namaKasir = () => db.karyawan.map((k) => k.nama).filter(Boolean);
 function formBayar() {
+  if (!namaKasir().length) return toast('Belum ada data karyawan. Admin perlu menambah karyawan di menu Data > Data Karyawan.');
   const t = totalBayar();
   const cepat = [...new Set([t, Math.ceil(t / 10000) * 10000, Math.ceil(t / 50000) * 50000, Math.ceil(t / 100000) * 100000])];
   modal(`<form class="form" id="fbayar"><h2>Pembayaran</h2><div class="total num">${rp(t)}</div>
@@ -62,6 +65,7 @@ function formBayar() {
     <div id="tunai" class="form" ${aktifBayar()[0] === 'Tunai' ? '' : 'hidden'}><label>Uang diterima<input id="uang" class="num" inputmode="numeric" autocomplete="off"></label>
     <div class="wrap">${cepat.map((n) => `<button type="button" data-a="uang" data-id="${n}">${n === t ? 'Uang pas' : rp(n)}</button>`).join('')}</div>
     <div class="row"><span>Kembalian</span><b class="num" id="kembali">-</b></div></div>
+    <label>Kasir (wajib)<select id="kasir" required><option value="">- Pilih kasir -</option>${namaKasir().map((n) => `<option ${n === kasirTerakhir ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></label>
     <label>Nama klien (wajib jika utang)<input id="pelanggan" list="daftarklien" autocomplete="off" maxlength="40"></label><datalist id="daftarklien">${db.klien.map((k) => `<option value="${esc(k.nama)}"></option>`).join('')}</datalist>
     <div class="wrap"><button class="pri">Selesaikan transaksi</button><button type="button" data-a="tutup">Batal</button></div></form>`);
 }
@@ -70,7 +74,8 @@ function hitungKembali() {
   $('#kembali').textContent = !u ? '-' : s < 0 ? `Kurang ${rp(-s)}` : rp(s);
 }
 function selesaikan() {
-  const metode = $('#metode').value, total = totalBayar(), pelanggan = $('#pelanggan').value.trim();
+  const metode = $('#metode').value, total = totalBayar(), pelanggan = $('#pelanggan').value.trim(), kasir = $('#kasir').value;
+  if (!kasir || !namaKasir().includes(kasir)) return toast('Pilih nama kasir dulu');
   const uang = metode === 'Tunai' ? angka($('#uang').value.replace(/\D/g, '')) : metode === 'Utang' ? 0 : total;
   if (metode === 'Tunai' && uang < total) return toast('Uang diterima masih kurang');
   if (metode === 'Utang' && !pelanggan) return toast('Isi nama pelanggan dulu');
@@ -79,9 +84,9 @@ function selesaikan() {
     if (ada + total > db.bayar.batasUtang) return toast(`Melebihi batas utang ${rp(db.bayar.batasUtang)} (utang klien ini ${rp(ada)})`);
   }
   const item = Object.entries(keranjang).map(([id, q]) => { const b = cariBarang(id); return { id, nama: b.nama, qty: q, jual: b.jual, modal: b.modal }; });
-  const tr = { no: nomorTrx(++db.noUrut), waktu: Date.now(), item, diskon: Math.min(diskon, subtotal()), total, metode, uang, pelanggan, lunas: metode !== 'Utang' };
+  const tr = { no: nomorTrx(++db.noUrut), waktu: Date.now(), item, diskon: Math.min(diskon, subtotal()), total, metode, uang, pelanggan, kasir, lunas: metode !== 'Utang' };
   item.forEach((i) => { const b = cariBarang(i.id); b.stok -= i.qty; i.sisa = b.stok; i.satuan = b.satuan; });
-  db.jual.push(tr); simpan();
+  kasirTerakhir = kasir; db.jual.push(tr); simpan();
   keranjang = {}; diskon = 0; laci = false;
   render(); struk(tr);
 }
@@ -92,7 +97,7 @@ function teksStruk(tr, cfg = db.toko) {
   return [tengah(cfg.nama), cfg.alamat && tengah(cfg.alamat), cfg.telepon && tengah(cfg.telepon), g, cfg.noTrx !== false && tr.no, cfg.waktu !== false && new Date(tr.waktu).toLocaleString('id-ID'), (cfg.noTrx !== false || cfg.waktu !== false) && g,
     ...tr.item.flatMap((i) => [i.nama, kk(`  ${i.qty} x ${rp(i.jual)}`, rp(i.qty * i.jual))]), g,
     tr.diskon && kk('Diskon', '-' + rp(tr.diskon)), kk('TOTAL', rp(tr.total)), kk('Bayar (' + tr.metode + ')', rp(tr.uang)),
-    tr.metode === 'Tunai' && kk('Kembali', rp(tr.uang - tr.total)), cfg.klien !== false && tr.pelanggan && 'Pelanggan: ' + tr.pelanggan, !tr.lunas && 'BELUM LUNAS', g, tengah(cfg.pesan)].filter(Boolean).join('\n');
+    tr.metode === 'Tunai' && kk('Kembali', rp(tr.uang - tr.total)), tr.kasir && 'Kasir: ' + tr.kasir, cfg.klien !== false && tr.pelanggan && 'Pelanggan: ' + tr.pelanggan, !tr.lunas && 'BELUM LUNAS', g, tengah(cfg.pesan)].filter(Boolean).join('\n');
 }
 function struk(tr) {
   modal(`<div class="form"><h2>Struk ${esc(tr.no)}</h2><div class="struk" id="isistruk">${esc(teksStruk(tr))}</div>
