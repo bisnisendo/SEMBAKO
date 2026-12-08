@@ -2,7 +2,7 @@
 // Riwayat barang masuk/keluar per bulan, cetak.
 let jenisR = 'Semua', cariR = '', bulanR = '';
 function semuaRiwayat() {
-  const terjual = db.jual.flatMap((t) => t.item.map((i) => ({ waktu: t.waktu, nama: i.nama, satuan: i.satuan || '', jenis: 'keluar', qty: i.qty, ket: 'Terjual ' + t.no, supplier: '', sisa: i.sisa })));
+  const terjual = db.jual.flatMap((t) => t.item.map((i) => ({ waktu: t.waktu, nama: i.nama, satuan: i.satuan || '', jenis: 'keluar', qty: i.qty, ket: 'Terjual ' + t.no + (t.kasir ? ' · Kasir ' + t.kasir : ''), supplier: '', sisa: i.sisa })));
   return [...db.riwayat, ...terjual].sort((a, b) => b.waktu - a.waktu);
 }
 const bulanRiwayat = () => bulanR || hari(Date.now()).slice(0, 7);
