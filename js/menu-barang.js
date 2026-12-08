@@ -13,7 +13,7 @@ function daftarBarang() {
       <img class="pic" src="${foto(b)}" alt="">
       ${b.stok <= BATAS ? `<span class="badge">${b.stok <= 0 ? 'Habis' : 'Menipis'}</span>` : ''}
       <span class="nm">${esc(b.nama)}</span><span class="pr num">${rp(b.jual)}</span>
-      <small class="num">Modal ${rp(b.modal)}</small>
+      ${staff() ? '' : `<small class="num">Modal ${rp(b.modal)}</small>`}
       <small class="num ${b.stok <= BATAS ? 'bad' : ''}">Stok ${b.stok} ${esc(b.satuan)}</small>
       ${staff() ? '' : '<span class="ubah">Ubah</span>'}</button>`).join('')}</div></section>`;
   }).join('');
