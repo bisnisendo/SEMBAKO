@@ -199,3 +199,5 @@ nav .logo{width:64px;height:auto;margin:0 auto 12px}nav .logo img{display:block;
 .kepala .merek{margin-bottom:8px}.kartu .merek{margin-bottom:6px}.kartu .logopenuh{height:auto;width:min(100%,340px);margin:0 auto}
 
 nav .ikonkasir{width:26px;height:26px;object-fit:contain;display:block}
+
+.stats:has(> :nth-child(3):last-child){grid-template-columns:repeat(3,minmax(0,1fr))}
