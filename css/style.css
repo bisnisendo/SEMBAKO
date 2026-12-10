@@ -201,3 +201,16 @@ nav .logo{width:64px;height:auto;margin:0 auto 12px}nav .logo img{display:block;
 nav .ikonkasir{width:26px;height:26px;object-fit:contain;display:block}
 
 .stats:has(> :nth-child(3):last-child){grid-template-columns:repeat(3,minmax(0,1fr))}
+/* ---- Absensi grid ---- */
+.tabelabs{border-collapse:separate;border-spacing:0;font-size:13px}
+.tabelabs th,.tabelabs td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:6px 8px;text-align:center;white-space:nowrap}
+.tabelabs th{background:var(--soft);font-size:11px;color:var(--muted);text-transform:uppercase}
+.tabelabs .abnama{position:sticky;left:0;background:var(--card);text-align:left;min-width:130px;z-index:1}
+.tabelabs th.abnama{background:var(--soft)}
+.tabelabs td.abs{padding:0;min-width:38px}.tabelabs td.abs button{width:100%;min-height:38px;border:0;border-radius:0;background:transparent;font-weight:700;color:inherit}
+.abs-hi{color:var(--accent,#F28C28)!important}
+.abs-M{background:rgba(34,160,90,.28);color:#15803d}.abs-T{background:rgba(220,60,60,.28);color:#b91c1c}.abs-C{background:rgba(242,140,40,.3);color:#b45309}
+.abc{display:inline-block;min-width:22px;padding:1px 6px;border-radius:99px;font-weight:700}
+.abt.abs-M,.abt.abs-T,.abt.abs-C{border-color:currentColor}
+.abt[aria-pressed="true"]{outline:2px solid var(--ink);outline-offset:1px}
+@media(prefers-color-scheme:dark){.abs-M{color:#6ee7a0}.abs-T{color:#fca5a5}.abs-C{color:#fcd34d}}
