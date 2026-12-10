@@ -109,7 +109,7 @@ Object.assign(aksi, {
   hapusrek: (id) => tanya('Hapus rekening ini?', () => { db.bayar.rekening = db.bayar.rekening.filter((x) => x.id !== id); simpan(); render(); }),
   hapuskas: (id) => tanya('Hapus catatan kas ini?', () => { db.kas = db.kas.filter((k) => k.id !== id); simpan(); render(); }),
   cadang: () => unduh(`cadangan-kasir-${hari(Date.now())}.json`, JSON.stringify(db), 'application/json'),
-  mulai: () => tanya('Hapus semua barang dan transaksi? Ini tidak bisa dibatalkan.' + (sbAktif() ? ' Data di Supabase ikut terhapus.' : ''), () => { db = { toko: db.toko, bayar: db.bayar, sop: db.sop, barang: [], jual: [], riwayat: [], supplier: db.supplier, klien: db.klien, karyawan: db.karyawan, absen: db.absen, kas: [], noUrut: 0, contoh: false }; beli = {}; keranjang = {}; diskon = 0; kat = 'Semua'; cari = ''; katB = 'Semua'; cariB = ''; simpan(); render(); }),
+  mulai: () => tanya('Hapus semua barang dan transaksi? Ini tidak bisa dibatalkan.' + (sbAktif() ? ' Data di Supabase ikut terhapus.' : ''), () => { db = { toko: db.toko, bayar: db.bayar, sop: db.sop, barang: [], jual: [], riwayat: [], supplier: db.supplier, klien: db.klien, karyawan: db.karyawan, absen: db.absen, kas: [], kegiatan: [], lembur: [], noUrut: 0, contoh: false }; beli = {}; keranjang = {}; diskon = 0; kat = 'Semua'; cari = ''; katB = 'Semua'; cariB = ''; simpan(); render(); }),
 });
 HANDLER.input.push((e) => { const el = e.target; if (el.form?.id === 'ftoko') $('#pratstruk').textContent = teksStruk(contohTrx(), cfgForm(el.form)); });
 HANDLER.change.push((e) => {
