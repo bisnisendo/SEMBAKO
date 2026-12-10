@@ -70,13 +70,13 @@ function viewAbsensi() {
   const tool = (n, c) => `<button class="abt ${c}" data-a="warnaabs" data-id="${n}" aria-pressed="${warnaA === n}">${n}</button>`;
   return `
   <div class="panel" style="margin-bottom:12px"><div class="wrap" style="align-items:center">
-   <span class="muted">Warna:</span>${tool('Masuk', 'abs-M')}${tool('Tidak masuk', 'abs-T')}${tool('Cuti', 'abs-C')}${tool('Hapus', '')}${tombolCetak('abscetak')}<button data-a="abstarik">Tarik absen</button>
+   <span class="muted">Warna:</span>${tool('Masuk', 'abs-M')}${tool('Tidak masuk', 'abs-T')}${tool('Cuti', 'abs-C')}${tombolCetak('abscetak')}<button data-a="abstarik">Tarik absen</button>
   </div><div class="wrap" style="margin-top:10px;align-items:center">
    <input type="month" id="blnabs" value="${b}" aria-label="Bulan" style="width:auto">
    <input id="cariabs" type="search" placeholder="Ketik nama karyawan..." value="${esc(cariA)}" style="flex:1;min-width:150px">
   </div></div>
   <div class="panel tw" id="gridabs" style="padding:0">${isiGridAbs()}</div>
-  <p class="muted" style="margin:8px 0">Pilih warna, lalu klik kotak tanggal. M = Masuk, T = Tidak masuk, C = Cuti.</p>
+  <p class="muted" style="margin:8px 0">Pilih warna, lalu klik kotak tanggal. Klik kotak berwarna yang sama sekali lagi untuk menghapus. M = Masuk, T = Tidak masuk, C = Cuti.</p>
   <div style="margin-top:16px"><button class="pri" data-a="formabs">+ Input absensi harian</button></div>
   <h3 style="margin:14px 0 8px">Laporan kegiatan harian (${db.kegiatan.length})</h3><div class="panel tw" id="tabkeg">${tabelKegiatan()}</div>
   <h3 style="margin:14px 0 8px">Daftar lemburan (${db.lembur.length})</h3><div class="panel tw" id="tablem">${tabelLembur()}</div>`;
@@ -119,7 +119,7 @@ function cetakAbs(idPilih) {
   const lem = per(db.lembur, (r) => `<table><thead><tr><th>Tanggal</th><th>Cabang Toko</th><th>Jam</th><th>Alasan</th></tr></thead><tbody>${r.map((x) => `<tr><td>${tglK(x.tgl)}</td><td>${esc(x.cabang)}</td><td>${esc(x.jam)}</td><td style="text-align:left">${esc(x.alasan || '')}</td></tr>`).join('')}<tr><td colspan="2"><b>Total</b></td><td colspan="2" style="text-align:left"><b>${r.reduce((a, x) => a + (+x.jam || 0), 0)} jam</b></td></tr></tbody></table>`, 'Belum ada pengajuan lembur bulan ini.');
   const nama = idPilih ? list[0].nama : 'Semua team';
   cetakHalaman('Absensi ' + namaBulan(b) + ' · ' + esc(nama), `<div class="cabs"><div class="tw">${isiGridAbs({ cetak: true, list })}</div>
-    <p class="muted" style="margin:8px 0 0">Keterangan: <span class="abc abs-M">M</span> Masuk &nbsp; <span class="abc abs-T">T</span> Tidak masuk &nbsp; <span class="abc abs-C">C</span> Cuti &nbsp; · &nbsp; M0, M1, ... = jumlah hari Masuk per minggu (Senin–Minggu)</p>
+    <p class="muted" style="margin:8px 0 0">Keterangan: <span class="abc abs-M">M</span> Masuk &nbsp; <span class="abc abs-T">T</span> Tidak masuk &nbsp; <span class="abc abs-C">C</span> Cuti</p>
     <h3 style="margin-top:14px">Catatan kegiatan harian</h3>${keg}<h3 style="margin-top:14px">Pengajuan lembur</h3>${lem}</div>`, '<img class="logocetak" src="img/logo-penuh.png" alt="Citimarket">', 'lanskap');
 }
 VIEW.absensi = viewAbsensi;
