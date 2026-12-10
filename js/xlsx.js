@@ -51,6 +51,8 @@ function dataBackup() {
   [...db.jual].sort((a, b) => a.waktu - b.waktu).forEach((t) => t.item.forEach((i, n) => jual.push([t.no, wkt(t.waktu), t.metode, t.kasir || '', t.pelanggan || '', t.lunas ? 'Lunas' : 'Utang', i.nama, i.qty, i.satuan || '', i.jual, i.qty * i.jual, n ? '' : t.diskon || 0, n ? '' : t.total])));
   const absen = [['Tanggal', 'Karyawan', 'Status', 'Jam masuk', 'Jam pulang', 'Catatan']];
   Object.keys(db.absen).sort().forEach((d) => Object.entries(db.absen[d]).forEach(([id, r]) => absen.push([d, nama(id), r.status || '', r.masuk || '', r.pulang || '', r.catatan || ''])));
+  const keg = [['Tanggal', 'Karyawan', 'Cabang Toko', 'Kegiatan'], ...db.kegiatan.map((x) => [x.tgl, nama(x.karyawan), x.cabang || '', x.kegiatan || ''])];
+  const lem = [['Tanggal', 'Karyawan', 'Cabang Toko', 'Jam lembur', 'Alasan'], ...db.lembur.map((x) => [x.tgl, nama(x.karyawan), x.cabang || '', x.jam || '', x.alasan || ''])];
   const t = db.toko, b = db.bayar;
   return [
     { nama: 'Ringkasan', rows: [['Keterangan', 'Isi'], ['Nama toko', t.nama], ['Alamat', t.alamat], ['No. HP', t.telepon], ['Tanggal backup', wkt(Date.now())], ['Jumlah barang', db.barang.length], ['Jumlah transaksi', db.jual.length], ['Total penjualan', db.jual.reduce((a, x) => a + x.total, 0)], ['Utang belum lunas', db.jual.filter((x) => !x.lunas).reduce((a, x) => a + x.total, 0)]] },
@@ -60,7 +62,7 @@ function dataBackup() {
     { nama: 'Riwayat stok', rows: [['Waktu', 'Barang', 'Jenis', 'Qty', 'Satuan', 'Supplier', 'Nilai', 'Keterangan', 'Sisa stok'], ...db.riwayat.map((r) => [wkt(r.waktu), r.nama, r.jenis, r.qty, r.satuan || '', sup(r.supplier), r.nilai ?? '', r.ket || '', r.sisa ?? ''])] },
     { nama: 'Pengeluaran', rows: [['Tanggal', 'Jenis', 'Kategori', 'Keterangan', 'Jumlah'], ...db.kas.map((k) => [new Date(k.waktu).toLocaleDateString('id-ID'), k.jenis === 'masuk' ? 'Pemasukan lain' : 'Pengeluaran', k.kat || '', k.ket || '', k.jumlah])] },
     { nama: 'Supplier', rows: dari('supplier') }, { nama: 'Klien', rows: dari('klien') }, { nama: 'Karyawan', rows: dari('karyawan') },
-    { nama: 'Absensi', rows: absen },
+    { nama: 'Absensi', rows: absen }, { nama: 'Kegiatan harian', rows: keg }, { nama: 'Lembur', rows: lem },
     { nama: 'SOP', rows: [['Judul', 'Langkah-langkah'], ...db.sop.map((s) => [s.judul, s.isi])] },
     { nama: 'Pengaturan', rows: [['Pengaturan', 'Isi'], ['Lebar kertas struk', t.lebar === 42 ? '80 mm' : '58 mm'], ['Pesan penutup struk', t.pesan], ...METODE.map((m) => ['Cara bayar ' + m, b.aktif[m] ? 'Aktif' : 'Nonaktif']), ['Batas utang per klien', b.batasUtang || 0], ['Nama QRIS', b.qrisNama], ...b.rekening.map((r) => ['Rekening ' + r.bank, `${r.no} a.n. ${r.an}`])] }];
 }
