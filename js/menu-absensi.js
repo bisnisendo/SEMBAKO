@@ -125,7 +125,8 @@ Object.assign(aksi, {
   },
   formabs: () => formAbs(),
   hapusabs: (x) => { const [j, id] = x.split('|'); tanya('Hapus data ini?', () => { db[j] = db[j].filter((y) => y.id !== id); simpan(); render(); }); },
-  abscetak: () => { const b = bulanAktif(); cetakHalaman('Absensi ' + namaBulan(b), `<div class="tw">${isiGridAbs()}</div>`); },
+  abscetak: () => { const b = bulanAktif(); const w = mingguAktif(b), ket = w ? `Minggu M${w.k} (tanggal ${w.a}-${w.b})` : 'Semua minggu';
+    cetakHalaman('Absensi ' + namaBulan(b) + ' · ' + ket, `<div class="cabs"><div class="tw">${isiGridAbs()}</div><p class="muted" style="margin-top:8px">Keterangan: <span class="abc abs-M">M</span> Masuk &nbsp; <span class="abc abs-T">T</span> Tidak masuk &nbsp; <span class="abc abs-C">C</span> Cuti</p></div>`, '<img class="logocetak" src="img/logo-penuh.png" alt="Citimarket">'); },
   abstarik: () => { const b = bulanAktif(); unduh(`absensi-${b}.xlsx`, buatXlsx([{ nama: 'Absensi ' + b, rows: rowsBulan(b) }, { nama: 'Kegiatan', rows: [['Tanggal', 'Team', 'Cabang Toko', 'Kegiatan'], ...db.kegiatan.filter((x) => x.tgl.startsWith(b)).map((x) => [x.tgl, namaK(x.karyawan), x.cabang, x.kegiatan])] }, { nama: 'Lembur', rows: [['Tanggal', 'Team', 'Cabang Toko', 'Jam', 'Alasan'], ...db.lembur.filter((x) => x.tgl.startsWith(b)).map((x) => [x.tgl, namaK(x.karyawan), x.cabang, x.jam, x.alasan || ''])] }]), 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'); },
 });
 HANDLER.input.push((e) => { if (e.target.id === 'cariabs') { cariA = e.target.value; $('#gridabs').innerHTML = isiGridAbs(); } });
