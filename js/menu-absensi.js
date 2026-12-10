@@ -45,7 +45,7 @@ function daftarAbs() {
 function isiGridAbs() {
   const b = bulanAktif(), mg = mingguBulan(b), w = mingguAktif(b), t = hari(Date.now());
   const a = w ? w.a : 1, e = w ? w.b : jumlahHari(b), list = daftarAbs();
-  if (!list.length) return `<p class="muted" style="padding:14px;margin:0">${karyawanAktif().length ? 'Tidak ada nama yang cocok.' : 'Belum ada karyawan aktif. Klik "+ Tambah tim" untuk menambah.'}</p>`;
+  if (!list.length) return `<p class="muted" style="padding:14px;margin:0">${karyawanAktif().length ? 'Tidak ada nama yang cocok.' : 'Belum ada karyawan aktif. Tambahkan di menu Data → Data Karyawan.'}</p>`;
   const kolHari = []; for (let d = a; d <= e; d++) kolHari.push(d);
   const sel = (id, tgl, bisa) => { const s = statusAbs(db.absen[tgl]?.[id]?.status); return `<td class="abs ${s ? 'abs-' + HURUF_ABS[s] : ''}"><button data-a="isiabs" data-id="${esc(id)}|${tgl}" aria-label="${esc(s || 'kosong')} ${tgl}">${s ? HURUF_ABS[s] : ''}</button></td>`; };
   const head = `<tr><th class="abnama">Team</th><th>Bulan</th>${mg.map((x) => `<th>M${x.k}<br><small>${x.a}-${x.b}</small></th>`).join('')}<th>Hari ini</th>${kolHari.map((d) => { const tg = tglBulan(b, d); return `<th class="${tg === t ? 'abs-hi' : ''}">${d}<br><small>${HARI_ABS[new Date(tg + 'T12:00').getDay()]}</small></th>`; }).join('')}</tr>`;
@@ -72,14 +72,13 @@ function tabelLembur() {
 function viewAbsensi() {
   const b = bulanAktif(), mg = mingguBulan(b), w = mingguAktif(b);
   const tool = (n, c) => `<button class="abt ${c}" data-a="warnaabs" data-id="${n}" aria-pressed="${warnaA === n}">${n}</button>`;
-  return `<div class="head"><h1>Absensi Harian</h1><div class="wrap">${tombolCetak('abscetak')}<button data-a="abstarik">Tarik absen</button></div></div>
+  return `
   <div class="panel" style="margin-bottom:12px"><div class="wrap" style="align-items:center">
-   <span class="muted">Warna:</span>${tool('Masuk', 'abs-M')}${tool('Tidak masuk', 'abs-T')}${tool('Cuti', 'abs-C')}${tool('Hapus', '')}
+   <span class="muted">Warna:</span>${tool('Masuk', 'abs-M')}${tool('Tidak masuk', 'abs-T')}${tool('Cuti', 'abs-C')}${tool('Hapus', '')}${tombolCetak('abscetak')}<button data-a="abstarik">Tarik absen</button>
   </div><div class="wrap" style="margin-top:10px;align-items:center">
    <input type="month" id="blnabs" value="${b}" aria-label="Bulan" style="width:auto">
    <select id="mgabs" aria-label="Minggu" style="width:auto"><option value="-2" ${!w ? 'selected' : ''}>Semua minggu</option>${mg.map((x) => `<option value="${x.k}" ${w && w.k === x.k ? 'selected' : ''}>M${x.k} (${x.a}-${x.b})</option>`).join('')}</select>
    <input id="cariabs" type="search" placeholder="Ketik nama karyawan..." value="${esc(cariA)}" style="flex:1;min-width:150px">
-   <button class="pri" data-a="kekaryawan">+ Tambah tim</button>
   </div></div>
   <div class="panel tw" id="gridabs" style="padding:0">${isiGridAbs()}</div>
   <p class="muted" style="margin:8px 0">Pilih warna, lalu klik kotak tanggal. M = Masuk, T = Tidak masuk, C = Cuti.</p>
@@ -118,7 +117,6 @@ function rowsBulan(b) {
 }
 VIEW.absensi = viewAbsensi;
 Object.assign(aksi, {
-  kekaryawan: () => { tabData = 'karyawan'; aksi.nav('data'); setTimeout(() => aksi.editdata(''), 0); },
   warnaabs: (n) => { warnaA = n; render(); },
   isiabs: (x) => {
     const [id, tgl] = x.split('|'), st = warnaA === 'Hapus' ? '' : warnaA;
