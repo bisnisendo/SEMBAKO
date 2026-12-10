@@ -7,7 +7,7 @@ let db;
 try { db = JSON.parse(localStorage.getItem(KUNCI)); } catch (e) {}
 if (!valid(db)) db = awal();
 const BATAS = 3; // stok 3 ke bawah = menipis
-const rapikan = (d) => { d.supplier = Array.isArray(d.supplier) ? d.supplier : []; d.riwayat = Array.isArray(d.riwayat) ? d.riwayat : []; d.klien = Array.isArray(d.klien) ? d.klien : []; d.kas = Array.isArray(d.kas) ? d.kas : []; d.karyawan = Array.isArray(d.karyawan) ? d.karyawan : []; d.absen = d.absen && typeof d.absen === 'object' && !Array.isArray(d.absen) ? d.absen : {};
+const rapikan = (d) => { d.supplier = Array.isArray(d.supplier) ? d.supplier : []; d.riwayat = Array.isArray(d.riwayat) ? d.riwayat : []; d.klien = Array.isArray(d.klien) ? d.klien : []; d.kas = Array.isArray(d.kas) ? d.kas : []; d.karyawan = Array.isArray(d.karyawan) ? d.karyawan : []; d.kegiatan = Array.isArray(d.kegiatan) ? d.kegiatan : []; d.lembur = Array.isArray(d.lembur) ? d.lembur : []; d.absen = d.absen && typeof d.absen === 'object' && !Array.isArray(d.absen) ? d.absen : {};
   if (d.toko && d.toko.nama === 'Toko Sembako Saya') d.toko.nama = 'Citimarket';
   d.toko = Object.assign({ nama: 'Citimarket', alamat: '', telepon: '', pesan: 'Terima kasih sudah belanja', lebar: 32, noTrx: true, waktu: true, klien: true }, d.toko || {});
   d.bayar = Object.assign({ qrisNama: '', qrisGambar: '', batasUtang: 0 }, d.bayar || {}); d.bayar.aktif = Object.assign({ Tunai: true, QRIS: true, Transfer: true, Utang: true }, d.bayar.aktif || {}); d.bayar.rekening = Array.isArray(d.bayar.rekening) ? d.bayar.rekening : [];
