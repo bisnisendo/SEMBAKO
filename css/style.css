@@ -214,3 +214,23 @@ nav .ikonkasir{width:26px;height:26px;object-fit:contain;display:block}
 .abt.abs-M,.abt.abs-T,.abt.abs-C{border-color:currentColor}
 .abt[aria-pressed="true"]{outline:2px solid var(--ink);outline-offset:1px}
 @media(prefers-color-scheme:dark){.abs-M{color:#6ee7a0}.abs-T{color:#fca5a5}.abs-C{color:#fcd34d}}
+
+/* Cetak absensi: tampilan sama dengan di aplikasi (berwarna) */
+.logocetak{height:56px;width:auto}
+@media print{
+ #cetak{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ #cetak .cabs .tabelabs{border-collapse:collapse;width:100%;font-size:10px}
+ #cetak .cabs th{background:#DCEBEE!important;color:#0F6E7A!important;border:1px solid #b9d3d8}
+ #cetak .cabs td{border:1px solid #cfd8da;padding:5px 4px;text-align:center;white-space:nowrap}
+ #cetak .cabs td.abnama{text-align:left;background:#fff!important;position:static}
+ #cetak .cabs td.abnama small{color:#666!important}
+ #cetak .cabs td.abs button{border:0;background:none!important;color:inherit!important;font:inherit;font-weight:700;padding:0}
+ #cetak .cabs .abs-M{background:#c6e9d4!important;color:#15803d!important}
+ #cetak .cabs .abs-T{background:#f6c9c9!important;color:#b91c1c!important}
+ #cetak .cabs .abs-C{background:#fbd9b3!important;color:#b45309!important}
+ #cetak .cabs td.abs button,#cetak .cabs td.abs{color:inherit}
+ #cetak .cabs td.abs-M button{color:#15803d!important}#cetak .cabs td.abs-T button{color:#b91c1c!important}#cetak .cabs td.abs-C button{color:#b45309!important}
+ #cetak .cabs .abs-hi{color:#F28C28!important}
+ #cetak .cabs .abc{display:inline-block;padding:1px 6px;border-radius:99px;font-weight:700}
+ #cetak .cabs .num .abc{margin:0 1px}
+}
