@@ -57,9 +57,9 @@ const ikonPrinter = '<svg class="ikon" viewBox="0 0 24 24" aria-hidden="true"><p
 const tombolCetak = (a) => diArtifact ? '' : `<button class="pri cetakbtn" data-a="${a}">${ikonPrinter}Cetak</button>`;
 const pilihan = (aksiNya, daftar, aktif) => `<div class="chips">${daftar.map((j) => `<button data-a="${aksiNya}" data-id="${j}" aria-pressed="${j === aktif}">${j}</button>`).join('')}</div>`;
 /* ---------- Cetak ---------- */
-function cetakHalaman(judul, isi, kanan = '') {
+function cetakHalaman(judul, isi, kanan = '', kelas = '') {
   $('#cetak')?.remove();
-  const el = document.createElement('div'); el.id = 'cetak';
+  const el = document.createElement('div'); el.id = 'cetak'; el.className = kelas;
   // baris jarak di thead/tfoot berulang tiap halaman, pengganti margin kertas
   el.innerHTML = `<table class="bingkai"><thead><tr><td><div class="jarak"></div></td></tr></thead><tfoot><tr><td><div class="jarak"></div></td></tr></tfoot><tbody><tr><td>
     <div class="kop"><div><h2>${esc(db.toko.nama)}</h2><p>${esc(db.toko.alamat)}</p><h3>${judul}</h3><p>Dicetak ${new Date().toLocaleString('id-ID')}</p></div>${kanan}</div>${isi}</td></tr></tbody></table>`;
