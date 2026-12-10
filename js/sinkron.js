@@ -16,7 +16,7 @@ const simpanLokal = () => { try { localStorage.setItem(KUNCI, JSON.stringify(db)
 /* ---------- Pembanding perubahan ---------- */
 const stabil = (v) => v && typeof v === 'object' ? (Array.isArray(v) ? '[' + v.map(stabil).join(',') + ']' : '{' + Object.keys(v).sort().map((k) => JSON.stringify(k) + ':' + stabil(v[k])).join(',') + '}') : JSON.stringify(v);
 const hashSB = (v) => { const s = stabil(v); let h = 5381; for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return h + ':' + s.length; };
-const KOLEKSI_SB = ['barang', 'jual', 'riwayat', 'supplier', 'klien', 'karyawan', 'kas', 'sop'];
+const KOLEKSI_SB = ['barang', 'jual', 'riwayat', 'supplier', 'klien', 'karyawan', 'kas', 'sop', 'kegiatan', 'lembur'];
 function kumpulkanSB() {
   const m = {}; let baru = false;
   const tambah = (j, id, data) => { m[j + '/' + id] = { jenis: j, id, data, h: hashSB(data) }; };
