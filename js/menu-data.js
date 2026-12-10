@@ -25,7 +25,7 @@ function detailData(x) {
   return `<dl>${isi || '<dt>Belum ada data lain</dt><dd></dd>'}</dl><p class="muted" style="margin:8px 0 0">${ringkas}</p>`;
 }
 function barisData(x, i) {
-  return `<tr><td class="num">${i + 1}</td><td><button class="tautan" data-a="lihatdata" data-id="${esc(x.id)}">${esc(x.nama)}</button></td><td>${esc(x.alamat || '-')}</td><td>${esc(x.hp || '-')}</td></tr>`;
+  return `<tr><td class="num">${i + 1}</td><td><button class="tautan" data-a="lihatdata" data-id="${esc(x.id)}">${esc(x.nama)}</button></td><td>${esc(x.alamat || '-')}</td><td>${esc(x.hp || '-')}</td>${tabData === 'karyawan' ? `<td><span class="abc ${x.status === 'Nonaktif' ? 'abs-T' : 'abs-M'}">${x.status === 'Nonaktif' ? 'Nonaktif' : 'Aktif'}</span></td>` : ''}</tr>`;
 }
 let cariD = '';
 function isiTabelData() {
@@ -34,7 +34,7 @@ function isiTabelData() {
   const cocok = q ? semua.filter(([x]) => JENIS[tabData].kolom.some(([k]) => String(x[k] || '').toLowerCase().includes(q))) : semua;
   if (!db[tabData].length) return `<div class="panel"><p class="muted" style="margin:0">Belum ada ${judul.toLowerCase()}. Tekan "Tambah ${judul.toLowerCase()}".</p></div>`;
   if (!cocok.length) return `<div class="panel"><p class="muted" style="margin:0">Tidak ada ${judul.toLowerCase()} yang cocok dengan "${esc(cariD)}".</p></div>`;
-  return `<div class="panel tabelbungkus"><table class="tabeldata"><thead><tr><th>No. ID</th><th>Nama ${judul}</th><th>Alamat</th><th>No. HP</th></tr></thead><tbody>${cocok.map(([x, i]) => barisData(x, i)).join('')}</tbody></table></div>`;
+  return `<div class="panel tabelbungkus"><table class="tabeldata"><thead><tr><th>No. ID</th><th>Nama ${judul}</th><th>Alamat</th><th>No. HP</th>${tabData === 'karyawan' ? '<th>Keterangan</th>' : ''}</tr></thead><tbody>${cocok.map(([x, i]) => barisData(x, i)).join('')}</tbody></table></div>`;
 }
 function viewData() {
   const judul = JENIS[tabData].judul;
