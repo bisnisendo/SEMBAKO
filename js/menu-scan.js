@@ -90,6 +90,12 @@ Object.assign(aksi, {
   daftarkode: () => { tutupKamera(); const kode = takDikenal; formBarang(); $('#fbarang [name=kode]').value = kode; takDikenal = ''; },
   kameraform: () => bukaKamera('kotakform', (kode) => { const el = $('#fbarang [name=kode]'); if (el) { el.value = kode; bunyi(); } tutupKamera(); })
 });
+// Alat scanner (USB/Bluetooth) bekerja seperti keyboard: kolom scan dibuat selalu siap menerima ketikan
+const fokusScan = () => { const el = $('#kodescan'); if (el && !$('#modal').open && document.activeElement !== el) el.focus({ preventScroll: true }); };
+SETELAH.scan = fokusScan;
+HANDLER.keydown.push((e) => {
+  if (halaman === 'scan' && e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey && !/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) fokusScan();
+});
 HANDLER.keydown.push((e) => {
   if (e.key !== 'Enter') return;
   if (e.target.id === 'kodescan') { e.preventDefault(); const kode = e.target.value.trim(); e.target.value = ''; terimaKode(kode); }
